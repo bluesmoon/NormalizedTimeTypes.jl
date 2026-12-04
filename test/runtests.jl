@@ -285,3 +285,39 @@ end
     @test datetime2unix_ms(today()) == today_ms
     @test unix_ms2datetime(round(Int64, today_ms)) == DateTime(today())
 end
+
+@testset "time window types" begin
+    foo1(tw::TimeWindowType) = (typeof(tw[1]), typeof(tw[2]))
+    foo2(tw::NormalizedTimeWindowType) = (typeof(tw[1]), typeof(tw[2]))
+    foo3(tw::TimeWindowTypeUnion) = (typeof(tw[1]), typeof(tw[2]))
+
+    arr1 = TimeWindowType[]
+    @test push!(arr1,
+        tuple(DateTime(2024, 4, 15), DateTime(2024, 4, 17)),
+        tuple(Date(2024, 4, 15), DateTime(2024, 4, 17)),
+        tuple(ZonedDateTime(2024, 4, 15, tz"UTC"), Date(2024, 4, 17)),
+    ) isa Vector{TimeWindowType}
+
+    arr2 = NormalizedTimeWindowType[]
+    @test push!(arr2,
+        tuple(NormalizedTimeType(Date(2024, 4, 15)), NormalizedTimeType(Date(2024, 4, 17))),
+    ) isa Vector{NormalizedTimeWindowType}
+
+    arr3 = TimeWindowTypeUnion[]
+    @test append!(arr3, arr1, arr2) isa Vector{TimeWindowTypeUnion}
+    @test push!(arr3, tuple(NormalizedTimeType(Date(2024, 4, 15)), DateTime(2024, 4, 17))) isa Vector{TimeWindowTypeUnion}
+    @test push!(arr3, tuple(ZonedDateTime(2024, 4, 15, tz"UTC"), NormalizedTimeType(Date(2024, 4, 17)))) isa Vector{TimeWindowTypeUnion}
+
+    @test (DateTime, DateTime) == foo1(arr1[1])
+    @test (Date, DateTime) == foo1(arr1[2])
+    @test (ZonedDateTime, Date) == foo1(arr1[3])
+
+    @test (NormalizedTimeType, NormalizedTimeType) == foo2(arr2[1])
+
+    @test (DateTime, DateTime) == foo3(arr3[1])
+    @test (Date, DateTime) == foo3(arr3[2])
+    @test (ZonedDateTime, Date) == foo3(arr3[3])
+    @test (NormalizedTimeType, NormalizedTimeType) == foo3(arr3[4])
+    @test (NormalizedTimeType, DateTime) == foo3(arr3[5])
+    @test (ZonedDateTime, NormalizedTimeType) == foo3(arr3[6])
+end

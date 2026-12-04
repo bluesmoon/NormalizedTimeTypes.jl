@@ -463,12 +463,12 @@ Functions that accept this type decide if the window is open or closed.
 const NormalizedTimeWindowType = Tuple{NormalizedTimeType, NormalizedTimeType}
 
 """
-A convenience type for representing a time window as a tuple of two `TimeType`s or two
-`NormalizedTimeType`s. The first element is the start of the window, and the second element
-is the end of the window.
+A convenience type for representing a time window as a tuple of two items that may each be a
+`TimeType` or a `NormalizedTimeType`. The first element is the start of the window, and the
+second element is the end of the window.
 
 Functions that accept this type decide if the window is open or closed.
 """
-const TimeWindowTypeUnion = Union{TimeWindowType, NormalizedTimeWindowType}
+const TimeWindowTypeUnion = Tuple{<:Union{TimeType, NormalizedTimeType}, <:Union{TimeType, NormalizedTimeType}}
 
 end
